@@ -2,7 +2,7 @@
 
 /**
  * RegisterController
- * Register new user
+ * Create new users (admin only)
  */
 class RegisterController extends Controller
 {
@@ -14,6 +14,7 @@ class RegisterController extends Controller
     public function __construct()
     {
         parent::__construct();
+        Auth::checkAdminAuthentication();
     }
 
     /**
@@ -22,11 +23,9 @@ class RegisterController extends Controller
      */
     public function index()
     {
-        if (LoginModel::isUserLoggedIn()) {
-            Redirect::home();
-        } else {
-            $this->View->render('register/index');
-        }
+       
+        $this->View->render('register/index');
+    
     }
 
     /**
@@ -35,12 +34,8 @@ class RegisterController extends Controller
      */
     public function register_action()
     {
-        $registration_successful = RegistrationModel::registerNewUser();
+        RegistrationModel::registerNewUser();
 
-        if ($registration_successful) {
-            Redirect::to('login/index');
-        } else {
-            Redirect::to('register/index');
-        }
+        Redirect::to('register/index');
     }
 }
