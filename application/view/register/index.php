@@ -16,6 +16,13 @@
             <input type="password" name="user_password_new" pattern=".{6,}" placeholder="Password (6+ characters)" required autocomplete="off" />
             <input type="password" name="user_password_repeat" pattern=".{6,}" required placeholder="Repeat your password" autocomplete="off" />
 
+            <!-- password requirements (same rules as RegistrationModel::validateUserPassword) -->
+            <p style="font-size: 11px; color: #999; margin: 0 0 15px 0;">
+                Password requirements:<br/>
+                - at least 6 characters<br/>
+                - both password fields must be the same
+            </p>
+
             <input type="submit" value="Register" />
         </form>
     </div>
