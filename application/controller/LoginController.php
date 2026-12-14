@@ -145,4 +145,14 @@ class LoginController extends Controller
         );
         Redirect::to('login/index');
     }
+
+    /**
+     * Generate a captcha, write the characters into $_SESSION['captcha'] and returns a real image which will be used
+     * like this: <img src="......./login/showCaptcha" />
+     * Used by the password reset form.
+     */
+    public function showCaptcha()
+    {
+        CaptchaModel::generateAndShowCaptcha();
+    }
 }
