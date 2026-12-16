@@ -14,5 +14,26 @@
             ($this->view->render('index/index');) that loads application/view/index/index.php, which is basically
             this text you are reading right now.
         </p>
+
+        <h3>DataTables-Test</h3>
+        <table id="testTabelle" class="display">
+            <thead>
+                <tr><th>Name</th><th>Stadt</th><th>Alter</th></tr>
+            </thead>
+            <tbody>
+                <tr><td>Anna</td><td>Berlin</td><td>28</td></tr>
+                <tr><td>Ben</td><td>Hamburg</td><td>35</td></tr>
+                <tr><td>Clara</td><td>München</td><td>22</td></tr>
+                <tr><td>David</td><td>Köln</td><td>41</td></tr>
+            </tbody>
+        </table>
     </div>
 </div>
+
+<script>
+    // jQuery wird erst im Footer geladen. Dieser Code steht weiter oben auf der Seite,
+    // deshalb warten wir auf DOMContentLoaded – erst dann ist $ verfügbar.
+    document.addEventListener('DOMContentLoaded', function () {
+        $(document).ready(function(){ $('#testTabelle').DataTable(); });
+    });
+</script>

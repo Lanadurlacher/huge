@@ -27,6 +27,7 @@ class NoteModel
      * @param int $note_id id of the specific note
      * @return object a single object (the result)
      */
+    /* ===== OLD VERSION WITH PDO (kept for comparison) =====
     public static function getNote($note_id)
     {
         $database = DatabaseFactory::getFactory()->getConnection();
@@ -37,6 +38,69 @@ class NoteModel
 
         // fetch() is the PDO method that gets a single result
         return $query->fetch();
+    }
+    ===== END OF OLD PDO VERSION ===== */
+
+    // ===== NEW VERSION WITH MYSQLI =====
+    public static function getNote($note_id)
+    {
+        $database = DatabaseFactory::getFactory()->getConnectionMysqli();
+
+        // mysqli uses ? as placeholders (no named placeholders like :user_id)
+        $sql = "SELECT user_id, note_id, note_text FROM notes WHERE user_id = ? AND note_id = ? LIMIT 1";
+        $query = $database->prepare($sql);
+
+        // bind_param needs variables (passed by reference), "ii" = two integers
+        $user_id = (int) Session::get('user_id');
+        $note_id = (int) $note_id;
+        $query->bind_param("ii", $user_id, $note_id);
+        $query->execute();
+
+        // get_result() gives the result set, fetch_object() gets a single row as object
+        $result = $query->get_result();
+        $note = $result->fetch_object();
+
+        $result->free();
+        $query->close();
+
+        // fetch_object() returns null if nothing was found, PDO's fetch() returned false -> keep it the same
+        return $note ? $note : false;
+    }
+
+    /**
+     * Get a single note via the stored procedure sp_get_note (see sql/getNote_procedure.sql)
+     * @param int $note_id id of the specific note
+     * @return object|false a single object (the result) or false if nothing was found
+     */
+    public static function getNoteProcedure($note_id)
+    {
+        $database = DatabaseFactory::getFactory()->getConnectionMysqli();
+
+        // call the stored procedure, again with ? placeholders
+        $query = $database->prepare("CALL sp_get_note(?, ?)");
+
+        $user_id = (int) Session::get('user_id');
+        $note_id = (int) $note_id;
+        $query->bind_param("ii", $user_id, $note_id);
+        $query->execute();
+
+        // first result set = the SELECT inside the procedure
+        $result = $query->get_result();
+        $note = $result->fetch_object();
+        $result->free();
+
+        // a CALL always sends an extra (status) result set at the end -> fetch all remaining ones,
+        // otherwise the next query on this connection fails with "Commands out of sync"
+        while ($query->more_results() && $query->next_result()) {
+            $extra = $query->get_result();
+            if ($extra) {
+                $extra->free();
+            }
+        }
+
+        $query->close();
+
+        return $note ? $note : false;
     }
 
     /**

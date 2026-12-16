@@ -23,6 +23,7 @@ class DatabaseFactory
 {
     private static $factory;
     private $database;
+    private $mysqli;
 
     public static function getFactory()
     {
@@ -60,5 +61,37 @@ class DatabaseFactory
             }
         }
         return $this->database;
+    }
+
+    /**
+     * Same singleton principle as getConnection(), but returns a mysqli connection.
+     * Use it like this:
+     * $database = DatabaseFactory::getFactory()->getConnectionMysqli();
+     */
+    public function getConnectionMysqli() {
+        if (!$this->mysqli) {
+
+            // mysqli should throw exceptions (mysqli_sql_exception) instead of only warnings
+            mysqli_report(MYSQLI_REPORT_ERROR | MYSQLI_REPORT_STRICT);
+
+            try {
+                $this->mysqli = new mysqli(
+                    Config::get('DB_HOST'),
+                    Config::get('DB_USER'),
+                    Config::get('DB_PASS'),
+                    Config::get('DB_NAME'),
+                    (int) Config::get('DB_PORT')
+                );
+                $this->mysqli->set_charset(Config::get('DB_CHARSET'));
+            } catch (mysqli_sql_exception $e) {
+
+                // Same custom message as in the PDO version, so no host/user/password is exposed
+                echo 'Database connection can not be estabilished. Please try again later.' . '<br>';
+                echo 'Error code: ' . $e->getCode();
+
+                exit;
+            }
+        }
+        return $this->mysqli;
     }
 }
