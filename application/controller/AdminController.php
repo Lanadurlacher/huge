@@ -20,8 +20,19 @@ class AdminController extends Controller
     public function index()
     {
         $this->View->render('admin/index', array(
-                'users' => UserModel::getPublicProfilesOfAllUsers())
+                'users' => UserModel::getPublicProfilesOfAllUsers(),
+                'groups' => UserGroupModel::getAllGroups())
         );
+    }
+
+    /**
+     * Saves the group (user_account_type) selected in the dropdown of the admin view
+     */
+    public function actionChangeUserGroup()
+    {
+        AdminModel::setUserGroup(Request::post('user_id'), Request::post('user_group'));
+
+        Redirect::to("admin");
     }
 
     public function actionAccountSettings()

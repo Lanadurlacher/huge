@@ -46,6 +46,45 @@ class AdminModel
     }
 
     /**
+     * Sets the user group (user_account_type) of a user
+     *
+     * @param int $userId
+     * @param int $groupId must exist in table user_groups
+     * @return bool
+     */
+    public static function setUserGroup($userId, $groupId)
+    {
+        // Prevent the admin from changing the own group (would lock him out of the admin area)
+        if ($userId == Session::get('user_id')) {
+            Session::add('feedback_negative', Text::get('FEEDBACK_USER_GROUP_CANT_CHANGE_OWN'));
+            return false;
+        }
+
+        // only allow groups that exist in the table user_groups
+        if (!UserGroupModel::groupExists($groupId)) {
+            Session::add('feedback_negative', Text::get('FEEDBACK_USER_GROUP_CHANGE_FAILED'));
+            return false;
+        }
+
+        $database = DatabaseFactory::getFactory()->getConnection();
+
+        $query = $database->prepare("UPDATE users SET user_account_type = :group_id WHERE user_id = :user_id LIMIT 1");
+        $query->execute(array(
+                ':group_id' => $groupId,
+                ':user_id' => $userId
+        ));
+
+        if ($query->rowCount() == 1) {
+            Session::add('feedback_positive', Text::get('FEEDBACK_USER_GROUP_CHANGE_SUCCESSFUL'));
+            return true;
+        }
+
+        // rowCount is 0 if the user does not exist or already has this group
+        Session::add('feedback_negative', Text::get('FEEDBACK_USER_GROUP_CHANGE_FAILED'));
+        return false;
+    }
+
+    /**
      * Simply write the deletion and suspension info for the user into the database, also puts feedback into session
      *
      * @param $userId
