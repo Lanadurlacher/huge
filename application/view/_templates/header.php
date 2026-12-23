@@ -36,6 +36,9 @@
                 <li <?php if (View::checkForActiveController($filename, "userlist")) { echo ' class="active" '; } ?> >
                     <a href="<?php echo Config::get('URL'); ?>userlist/index">Benutzerliste</a>
                 </li>
+                <li <?php if (View::checkForActiveController($filename, "messages")) { echo ' class="active" '; } ?> >
+                    <a href="<?php echo Config::get('URL'); ?>messages/index">messages</a>
+                </li>
             <?php } else { ?>
                 <!-- for not logged in users -->
                 <li <?php if (View::checkForActiveControllerAndAction($filename, "login/index")) { echo ' class="active" '; } ?> >
